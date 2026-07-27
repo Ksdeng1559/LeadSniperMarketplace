@@ -58,6 +58,105 @@ LeadSniper Marketplace supports four operating paths:
 
 A single source inquiry may create multiple legitimate service opportunities. Each opportunity must maintain separate consent, pricing, buyer eligibility, access control, distribution status, and outcome tracking.
 
+## LeadSniperAI Cold Outreach MVP workstream
+
+LeadSniperAI is the shared agent-native business-opportunity intelligence and orchestration platform. The Cold Outreach MVP is a bounded LeadSniperAI product module for creating evidence-backed, human-approved outbound campaigns for different companies, tenants, and verticals.
+
+The initial MVP will validate one commercial workflow:
+
+```text
+Select tenant and company
+→ select vertical and GTM strategy
+→ discover companies and decision-makers
+→ collect attributable signals and evidence
+→ qualify and score prospects
+→ generate a reviewable email draft
+→ obtain human approval
+→ reserve and execute a controlled send
+→ process replies and stop future outreach
+→ capture buyer criteria and commercial outcomes
+```
+
+### Initial use case
+
+- **Tenant:** LeadSniperAI internal organization, followed by one external pilot tenant
+- **Campaign owner:** configurable company within the active tenant
+- **Initial vertical:** commercial-finance brokers and brokerages
+- **Initial geography:** British Columbia, expandable to Canada
+- **Initial channel:** email
+- **Initial objective:** discover buyer demand, capture buyer criteria, and secure trial lead commitments
+- **Initial sending mode:** simulated, then sandbox, then controlled production
+- **Approval:** required before every first-touch message
+
+### Product and provider attribution
+
+| Layer | Responsibility |
+|---|---|
+| **LeadSniperAI CLI** | Stable agent and operator command contract for discovery, signals, evidence, scoring, campaigns, outreach, queues, replies, and system inspection |
+| **Deepline and approved providers** | Company, person, decision-maker, contact, and enrichment intelligence with source, confidence, verification status, and timestamps |
+| **Versioned GTM strategies** | Target market, personas, signal definitions, qualification rules, scoring, offer, message angle, and campaign success criteria |
+| **Convex** | Multi-tenant operational state, authorization, campaigns, evidence, approvals, send reservations, workflows, suppression, replies, and audit history |
+| **Clerk Organizations** | Authentication, organization membership, and active tenant identity context |
+| **Human reviewer** | Authorization of first-touch outreach and review of uncertain evidence, compliance, or reply classifications |
+| **Approved delivery provider** | Transmission of an already approved message and return of normalized delivery events |
+| **Internal dashboard** | Visual operating interface to the same Convex domain functions used by the CLI |
+
+Deepline and other providers supply intelligence inputs; they do not determine campaign policy, compliance, final qualification, message approval, or send authorization. GTM strategies define what signals matter and why. Convex remains the operational system of record for the Cold Outreach MVP.
+
+### Signal attribution model
+
+Cold Outreach must distinguish four levels of information:
+
+1. **Observed signal** — directly found in a source, such as a service page, job posting, public announcement, or company profile.
+2. **Interpreted signal** — a reasoned interpretation of the observation.
+3. **Commercial hypothesis** — a testable proposition for outreach.
+4. **Verified demand** — confirmed through a reply, qualification call, or documented commercial commitment.
+
+A hypothesis must never be stored or presented as verified demand. Every material signal must preserve its source, observed timestamp, confidence, evidence type, and expiry or refresh requirement.
+
+### Stable architecture boundary
+
+```text
+Human operator or approved AI agent
+                ↓
+LeadSniperAI CLI or internal dashboard
+                ↓
+Clerk organization context
+                ↓
+Convex public queries and mutations
+                ↓
+LeadSniperAI domain and GTM policy services
+                ↓
+Convex internal functions and durable workflows
+                ↓
+Deepline / enrichment / AI / delivery adapters
+                ↓
+Normalized evidence, delivery events, replies, and outcomes
+```
+
+The Cold Outreach MVP does not require the legacy FastAPI application to operate. `LeadSniper-3.0` remains a reference and migration source for useful discovery, enrichment, evidence, scoring, and CLI concepts. New cold-outreach state and workflows are implemented in this repository through approved Convex patterns.
+
+### Branch and governance relationship
+
+- `feature/GOV-001-mvp-governance-foundation` — shared repository governance, approved sources, agent contracts, TDD, CI, security, and review controls
+- `feature/COLD-001-buyer-acquisition-mvp` — Cold Outreach MVP integration branch, based on the governance branch
+- Future `feature/COLD-*` branches — bounded vertical slices for tenancy, buyer intelligence, campaigns, approval, controlled sending, and replies
+
+Cold-outreach implementation cannot bypass Phase 0A governance or Phase 0B engineering gates. Production sending cannot be enabled until tenant isolation, approval, suppression, idempotency, webhook, and reply-stop tests pass independent review.
+
+### Explicit non-goals for the first MVP
+
+- Autonomous first-touch sending
+- High-volume email blasting
+- Unverified or guessed contact sending
+- Multi-channel LinkedIn, WhatsApp, or SMS campaigns
+- Stripe lead resale and marketplace commerce
+- Multiple production verticals before the first workflow is validated
+- Treating provider assertions or AI inferences as verified facts
+- Duplicating business rules separately in the CLI and dashboard
+
+The CLI and dashboard must call the same Convex domain services, policies, and state-transition functions.
+
 ## Platform architecture
 
 ```text
@@ -83,29 +182,46 @@ Dennis and team          Verified professionals
                      Outcome and revenue tracking
 ```
 
+The marketplace architecture above remains the broader product roadmap. The Cold Outreach MVP is a separate Convex-based buyer-acquisition workstream that validates demand before opportunity generation and marketplace distribution are expanded.
+
 ## Core technology
 
 - **Astro + TypeScript** — public SEO website, landing pages, financing education, and marketplace application shell
 - **React islands** — calculators, conditional forms, real-time marketplace inventory, dashboards, and buyer workspaces
-- **Atomic CRM + Supabase** — internal contacts, companies, opportunities, pipelines, tasks, activities, referrals, and funded outcomes
-- **Convex** — marketplace organizations, professional profiles, listings, matching, reservations, purchases, lead access, and real-time workflows
-- **Clerk** — marketplace authentication and organization membership
+- **LeadSniperAI CLI** — deterministic agent and operator commands with structured output and a stable command contract
+- **Deepline and approved intelligence providers** — company, person, contact, and signal inputs behind provider adapters
+- **Atomic CRM + Supabase** — existing internal contacts, companies, opportunities, pipelines, tasks, activities, referrals, and funded outcomes outside the Cold Outreach MVP source-of-truth boundary
+- **Convex** — Cold Outreach multi-tenant operational backend plus marketplace organizations, profiles, listings, matching, reservations, purchases, access, and real-time workflows
+- **Clerk** — authentication and organization membership
 - **Stripe** — verified payments, lead purchases, refunds, credits, and future subscriptions
 - **Google Cloud** — private document storage, secure processing, Cloud Run integrations, analytics, and AI services
 - **Open Knowledge Format** — structured domain knowledge for agent retrieval and reusable financing playbooks
 
 ## System ownership boundaries
 
+### LeadSniperAI Cold Outreach and Convex own
+
+- Cold-outreach tenants, members, settings, and permissions
+- Companies running campaigns
+- Vertical and GTM strategy versions
+- Campaigns and campaign prospects
+- Signal observations and attributable evidence
+- Buyer profiles, criteria, qualification events, and scores
+- Message drafts, reviews, approvals, and approval expiry
+- Suppression, send eligibility, send reservations, and outreach events
+- Reply events, classification, follow-up stops, and audit history
+- Provider-call state and durable workflow execution
+
 ### Atomic CRM and Supabase own
 
-- Internal contacts and companies
+- Existing internal contacts and companies outside the Cold Outreach operational workflow
 - Internal mortgage, business-loan, and commercial-financing opportunities
 - Financing pipelines, tasks, notes, and activities
 - Lender submissions and funded outcomes
 - Internal referral relationships
-- Marketplace-routing decisions
+- Downstream CRM records created after an approved Cold Outreach handoff
 
-### Convex owns
+### Convex marketplace owns
 
 - Marketplace users and organizations
 - Professional verification and service territories
@@ -115,7 +231,7 @@ Dennis and team          Verified professionals
 - Reservations, purchases, and access grants
 - Lead delivery, outcomes, refunds, and buyer performance
 
-Atomic CRM and Convex must not become competing systems of record. They exchange only the information required for distribution, delivery, and outcome synchronization.
+Cold Outreach, Atomic CRM, and the Convex marketplace must not become competing systems of record. Data crosses boundaries only through documented adapters, events, exports, or approved handoffs.
 
 ## Interpretive Contextual Workspace Method
 
@@ -215,7 +331,7 @@ Phase 0A will define these initial agents:
 2. Product architect
 3. Astro website agent
 4. Atomic CRM and Supabase agent
-5. Convex marketplace agent
+5. Convex marketplace and Cold Outreach agent
 6. Stripe commerce agent
 7. Security and privacy reviewer
 8. Test and integration agent
@@ -234,7 +350,20 @@ No application feature or database schema work should begin until Phase 0A is re
 
 Create the monorepo, shared tooling, TypeScript configuration, testing, continuous integration, environment templates, documentation, and implementation status tracking.
 
-### Subsequent phases
+### Cold Outreach MVP phases
+
+After Phase 0A and Phase 0B pass independent review:
+
+1. Clerk and Convex tenant foundation
+2. Company, vertical, GTM strategy, signal, and evidence model
+3. Buyer, decision-maker, contact, and criteria model
+4. Campaign and prospect orchestration
+5. Evidence-grounded message generation and human approval
+6. Suppression, send reservation, simulated sending, and idempotency
+7. Delivery webhooks, replies, follow-up stops, and buyer-criteria capture
+8. Internal dashboard, CLI completion, pilot, and acceptance review
+
+### Marketplace phases
 
 1. Public Astro website
 2. Lead intake and Atomic CRM
@@ -251,9 +380,13 @@ Create the monorepo, shared tooling, TypeScript configuration, testing, continuo
 - Cross-professional opportunities require separate related-services consent.
 - No personal contact data is exposed in marketplace previews.
 - Lead access is granted only after authoritative server-side payment confirmation.
-- Every assignment, view, reservation, purchase, export, delivery, and status change is auditable.
+- Every assignment, view, reservation, purchase, export, delivery, outreach send, reply, and status change is auditable.
 - Authorization is enforced server-side in Supabase, Convex, API services, and document access.
 - Sensitive documents are stored privately and are not automatically released through a lead purchase.
+- Cold Outreach first-touch messages require current human approval.
+- Provider data preserves source attribution, timestamps, confidence, and verification state.
+- Signal interpretation and commercial hypotheses are not represented as verified demand.
+- Suppression, idempotency, campaign status, approval, and prior-reply checks occur immediately before sending.
 - Durable architectural changes are recorded through Architecture Decision Records.
 - A task is not complete until tests, documentation, handoff, and independent evaluation are complete.
 - `/goal` and `/loop` may organize and refine work, but they cannot bypass governance or expand agent permissions.
@@ -262,11 +395,15 @@ Create the monorepo, shared tooling, TypeScript configuration, testing, continuo
 
 The public Astro SEO website (homepage + eight Canadian business-funding pages) is implemented and deployed to Vercel with continuous deployment from `main`. Domain logic scaffolding (`src/domain/distribution.ts`) and the Convex schema exist with passing tests.
 
+The Cold Outreach MVP has a dedicated integration branch, `feature/COLD-001-buyer-acquisition-mvp`, based on `feature/GOV-001-mvp-governance-foundation`. The workstream is documentation- and governance-gated; product implementation has not yet been authorized beyond the approved Phase 0A and Phase 0B foundation.
+
 Next implementation milestones:
 
-1. **Assessment funnel** — the intake flow behind the `#assessment` widget (`/funding-assessment`), carrying `window.__leadAttribution` (keyword, landing page, amount band) into structured intake with consent capture.
-2. **E-E-A-T completion** — real reviewer byline, attributed testimonials, and author/credentials page (placeholders are marked `TODO PRODUCTION` in `src/components/AssessmentWidget.astro`).
-3. **Phase 0A governance workspace** (below) before marketplace, auth, or payment features.
+1. **Phase 0A governance workspace** — complete repository governance, source-of-truth, dependency, agent, task, handoff, ADR, evaluation, and review controls.
+2. **Phase 0B engineering foundation** — complete TDD, Convex testing, CI, type checking, linting, secret scanning, and parallel-agent worktree controls.
+3. **Cold Outreach first vertical slice** — one tenant, one company, one vertical, one campaign, five manually entered prospects, evidence, draft approval, simulated send, reply, and follow-up stop.
+4. **Assessment funnel** — the intake flow behind the `#assessment` widget (`/funding-assessment`), carrying `window.__leadAttribution` (keyword, landing page, amount band) into structured intake with consent capture.
+5. **E-E-A-T completion** — real reviewer byline, attributed testimonials, and author/credentials page (placeholders are marked `TODO PRODUCTION` in `src/components/AssessmentWidget.astro`).
 
 ## Documentation
 
@@ -277,22 +414,20 @@ Next implementation milestones:
 - [Architecture](docs/ARCHITECTURE.md)
 - [Claude Code instructions](CLAUDE.md)
 - [Implementation backlog](docs/BACKLOG.md)
+- [Cold Outreach workstream issue #28](https://github.com/Ksdeng1559/LeadSniperMarketplace/issues/28)
+- [Governance and engineering epic #19](https://github.com/Ksdeng1559/LeadSniperMarketplace/issues/19)
 
 ## First Claude Code instruction
 
 ```text
-/goal Implement Phase 0A only.
+/goal Implement Phase 0A and Phase 0B foundations for the LeadSniperAI Cold Outreach MVP.
 
-Create the Interpretive Contextual Workspace Method under `.workspace/`.
-Add governance, context, architecture, workstream, agent, task, handoff,
-decision, evaluation, memory, templates, and runbook structures.
+Use this repository as the authoritative product repository and preserve the existing
+Astro public website. Implement repository governance, approved-source controls,
+agent contracts, task and handoff templates, ADRs, independent evaluation, TDD,
+Convex testing, CI, secret scanning, and branch-safe parallel worktrees.
 
-Create the initial eight agent definitions and reusable templates.
-Implement the bounded `/goal` and `/loop` workflows and document their
-iteration limits, stop conditions, evidence, evaluation, and handoff rules.
-
-Do not implement application features.
-Do not create database schemas.
-Do not start Phase 0B until the workspace structure and agent contracts
-are reviewed and approved.
+Do not implement production sending, provider integrations, Clerk tenancy,
+marketplace commerce, or autonomous outreach until the governance and engineering
+foundations pass independent review.
 ```
